@@ -9,6 +9,12 @@ export class App {
   constructor() {
     this.app = express();
     this.httpServer = createServer(this.app);
+
+    this.config();
+  }
+
+  config() {
+    this.app.use(express.json());
   }
 
   public listen(port: number): void {
