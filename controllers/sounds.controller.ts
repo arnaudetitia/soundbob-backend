@@ -1,0 +1,21 @@
+import database = require("../database");
+
+export class SoundsController {
+  public async getAllValidatedSounds() {
+    const pool = database.Database.getPool();
+    const result = await pool.query({
+      text: `
+                SELECT 
+                    sound.nom,
+                    sound.tags,
+                    sound.son,
+                    sound.image,
+                    sound.to_repeat
+                FROM soundbob.sounds sound
+                WHERE sound.is_valide IS TRUE
+                ORDER BY sound.nom
+            `,
+    });
+    return result.rows;
+  }
+}
