@@ -19,7 +19,24 @@ export class App {
   }
 
   config() {
-    this.app.use(cors());
+    const allowedOrigins = [
+      "http://localhost:4200",
+      "https://soundbob.onrender.com",
+    ];
+    this.app.use(
+      cors({
+        origin: (origin, callback) => {
+          if (process.env.NODE_ENV === "prod") {
+            if (origin && allowedOrigins.includes(origin)) callback(null, true);
+            else {
+              callback(new Error("Interdit"));
+            }
+          } else {
+            callback(null, true);
+          }
+        },
+      }),
+    );
     this.app.use(express.json());
   }
 
@@ -27,10 +44,10 @@ export class App {
     //ADMIN
     this.app.post("/admin", async (req, res) => {
       const mdpRole = req.body.mdpRole;
-      if (mdpRole.localCompare(process.env.USER_PASSWORD) === 0) {
-        return res.status(200).json({ role: Role.USER });
+      if (mdpRole.localeCompare(process.env.ADMIN_PASSWORD) === 0) {
+        return res.status(200).json({ role: Role.ADMIN });
       }
-      if (mdpRole.localCompare(process.env.ADMIN_PASSWORD) === 0) {
+      if (mdpRole.localeCompare(process.env.USER_PASSWORD) === 0) {
         return res.status(200).json({ role: Role.USER });
       }
       return res.status(403).json({ error: "Mot de passe incorrect" });
