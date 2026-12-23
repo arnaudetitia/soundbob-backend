@@ -21,7 +21,7 @@ export class App {
   config() {
     const allowedOrigins = [
       "http://localhost:4200",
-      "https://soundbob.onrender.com",
+      "https://soundbob-backend.onrender.com",
     ];
     this.app.use(
       cors({
