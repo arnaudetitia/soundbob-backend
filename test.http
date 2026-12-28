@@ -2,6 +2,11 @@
 GET http://localhost:3029/sons
 Content-Type: application/json
 
+### Récupération des sons en attente
+GET http://localhost:3029/sons/pending
+Content-Type: application/json
+
+
 ### Route health
 GET http://localhost:3029/health
 Content-Type: application/json
