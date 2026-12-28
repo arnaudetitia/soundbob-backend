@@ -1,3 +1,7 @@
 ### Récupération des sons 
 GET http://localhost:3029/sons
 Content-Type: application/json
+
+### Route health
+GET http://localhost:3029/health
+Content-Type: application/json

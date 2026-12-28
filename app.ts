@@ -41,6 +41,12 @@ export class App {
   }
 
   routes() {
+    // HEALTH
+
+    this.app.get("/health", async (req, res) => {
+      return res.status(200).json(true);
+    });
+
     //ADMIN
     this.app.post("/admin", async (req, res) => {
       const mdpRole = req.body.mdpRole;
