@@ -87,6 +87,17 @@ export class App {
         res.status(500).json({ error: "Erreur serveur" });
       }
     });
+
+    this.app.put("/sons/pending/:idSound/validate", async (req, res) => {
+      try {
+        const idSound = Number.parseInt(req.params.idSound);
+        await this.soundController.validatePendingSound(idSound);
+        res.json(true);
+      } catch (error) {
+        console.error("Erreur lors de la récupération des sons:", error);
+        res.status(500).json({ error: "Erreur serveur" });
+      }
+    });
   }
 
   public listen(port: number): void {
