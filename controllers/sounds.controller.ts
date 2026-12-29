@@ -37,4 +37,16 @@ export class SoundsController {
     });
     return result.rows;
   }
+
+  public async validatePendingSound(idSound: number) {
+    const pool = database.Database.getPool();
+    await pool.query({
+      text: `
+        UPDATE soundbob.sounds
+        SET is_valide = TRUE
+        WHERE id = $1
+        `,
+      values: [idSound],
+    });
+  }
 }
