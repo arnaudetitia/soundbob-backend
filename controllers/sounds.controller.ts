@@ -18,4 +18,23 @@ export class SoundsController {
     });
     return result.rows;
   }
+
+  public async getAllPendingSounds() {
+    const pool = database.Database.getPool();
+    const result = await pool.query({
+      text: `
+                SELECT 
+                    sound.id,
+                    sound.nom,
+                    sound.tags,
+                    sound.son,
+                    sound.image,
+                    sound.to_repeat
+                FROM soundbob.sounds sound
+                WHERE sound.is_valide IS FALSE
+                ORDER BY sound.nom
+            `,
+    });
+    return result.rows;
+  }
 }
