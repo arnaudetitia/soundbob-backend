@@ -1,5 +1,6 @@
 import express, { Application } from "express";
 import cors from "cors";
+import path from "path";
 import { createServer } from "http";
 import { SoundsController } from "./controllers/sounds.controller";
 import { Role } from "./model/enum/roles.enum";
@@ -8,6 +9,7 @@ export class App {
   app: Application;
 
   httpServer: any;
+  upload: any;
 
   soundController: SoundsController;
   constructor() {
@@ -15,6 +17,7 @@ export class App {
     this.httpServer = createServer(this.app);
     this.soundController = new SoundsController();
     this.config();
+    this.configureStorage();
     this.routes();
   }
 
@@ -38,6 +41,11 @@ export class App {
       }),
     );
     this.app.use(express.json());
+  }
+
+  configureStorage() {
+    const multer = require("multer");
+    this.upload = multer({ storage: multer.memoryStorage() });
   }
 
   routes() {
@@ -87,6 +95,65 @@ export class App {
         res.status(500).json({ error: "Erreur serveur" });
       }
     });
+
+    this.app.post(
+      "/sons/pending",
+      this.upload.fields([
+        { name: "sonFile", maxCount: 1 },
+        { name: "imageFile", maxCount: 1 },
+      ]),
+      async (req, res) => {
+        try {
+          const sound = JSON.parse(req.body.sound);
+          const files = (
+            req as typeof req & {
+              files?: Record<
+                string,
+                { originalname: string; buffer: Buffer }[]
+              >;
+            }
+          ).files;
+          const soundFile = files?.sonFile?.[0];
+          const imageFile = files?.imageFile?.[0];
+          if (soundFile) {
+            if (path.extname(soundFile.originalname).toLowerCase() !== ".mp3") {
+              return res
+                .status(400)
+                .json({ error: "Le fichier son doit être un MP3" });
+            }
+
+            await this.soundController.uploadSoundFile(
+              path.parse(soundFile.originalname).name,
+              soundFile.buffer,
+            );
+          }
+          if (imageFile) {
+            const imageExtension = path
+              .extname(imageFile.originalname)
+              .toLowerCase();
+            if (![".jpg", ".jpeg", ".png"].includes(imageExtension)) {
+              return res.status(400).json({
+                error: "Le fichier image doit être soit un JPG soit un PNG",
+              });
+            }
+
+            const contentType =
+              imageExtension === ".png" ? "image/png" : "image/jpeg";
+            await this.soundController.uploadImageFile(
+              path.parse(imageFile.originalname).name,
+              imageFile.buffer,
+              contentType,
+            );
+          }
+          await this.soundController.insertNewSound(sound);
+          const allSounds = await this.soundController.getAllValidatedSounds();
+          res.json(allSounds);
+        } catch (error) {
+          console.error("Erreur lors de l'ajout d'un son : ", error);
+          res.status(500).json({ error: "Erreur serveur" });
+        }
+      },
+    );
 
     this.app.put("/sons/pending/:idSound/validate", async (req, res) => {
       try {
